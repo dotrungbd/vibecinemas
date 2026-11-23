@@ -42,6 +42,8 @@ Sau khi deploy Worker, thêm các giá trị bí mật `ADMIN_EMAIL`, `ADMIN_PAS
 
 Cloudflare sẽ khởi tạo một kho dữ liệu mới từ catalog mẫu. Dữ liệu trong `server/data/store.json` và ảnh poster cục bộ không tự được tải lên; file này có thể chứa dữ liệu tài khoản/đơn hàng và cần được xử lý riêng trước khi chuyển. Sau khi cấu hình secrets, đăng ký admin theo `ADMIN_EMAIL`/`ADMIN_PASSWORD` đã đặt.
 
+Để chuyển lịch sử của một tài khoản local lên Pages, trước tiên đăng ký tài khoản trên website bằng cùng email, rồi deploy Worker mới bằng `npm run deploy:cloudflare`. Chạy `npm run migrate:local-bookings` trong terminal tương tác của VS Code và làm theo hướng dẫn; cần đăng nhập bằng tài khoản Admin của website. Lệnh chỉ chuyển các đơn thuộc tài khoản local đã chọn, không chuyển mật khẩu hoặc tài khoản local. Chi tiết đơn (có thể gồm tên, liên hệ, ghế và mã vé) được gửi qua HTTPS; mã QR và trạng thái vé được giữ nguyên. Đơn đang hoạt động tiếp tục giữ ghế. Có thể chạy lại an toàn; đơn đã nhập sẽ được bỏ qua.
+
 Khách cần đăng nhập để gửi yêu cầu đặt chỗ. Backend giữ ghế 15 phút. Thanh toán thẻ nội địa và quốc tế chuyển khách sang trang thanh toán bảo mật VNPay production; ứng dụng không thu thập hoặc lưu thông tin thẻ. Cần cấu hình merchant VNPay production cùng `PAYMENT_PUBLIC_URL`, `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` trong `.env`. VietQR, ShopeePay, MoMo và ZaloPay dùng QR tĩnh; khách xác nhận đã thanh toán để gửi yêu cầu Admin đối soát. Đơn dùng voucher giảm 100% được xác nhận ngay. Đơn đã xác nhận vẫn không thay thế vé vào rạp.
 
 QR vé được cấp sau khi đơn xác nhận sẽ mở trang biên nhận gồm phim, rạp, suất chiếu, ghế, chi tiết giá và trạng thái vé. QR thanh toán tĩnh không thay đổi; trang biên nhận không hiển thị thông tin liên hệ của khách.
@@ -58,6 +60,7 @@ Một số endpoint chính:
 - `POST /api/admin/tickets/verify`, `POST /api/admin/tickets/check-in`: kiểm tra và xác nhận vé tại rạp (chỉ Admin)
 - `GET /api/admin/bookings`: xem yêu cầu đặt chỗ (chỉ Admin)
 - `PATCH /api/admin/bookings/:id`: Admin xác nhận thủ công hoặc hủy yêu cầu
+- `POST /api/admin/migrate-local-booking`: Admin nhập một đơn lịch sử local vào tài khoản đã đăng ký
 - `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`: xác thực tài khoản
 - `/api/admin/*`: API quản trị, yêu cầu tài khoản admin
 

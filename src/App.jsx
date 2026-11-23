@@ -11,8 +11,17 @@ import { cinemaLocations, cinemas as seedCinemas, defaultSiteSettings, getShowDa
 import { formatHanoiDate } from './dateTime.js';
 import { paymentMethods, paymentMethodLabel } from './paymentMethods.js';
 import { getSeatId, getSeatPosition, seatNumbers, seatRows } from './seats.js';
+import qrcode from 'qrcode-generator';
 
 const showDates = getShowDates();
+function createTicketQrDataUrl(ticketCode) {
+  if (!ticketCode) return null;
+  const qr = qrcode(0, 'M');
+  qr.addData(`${window.location.origin}/ticket/${encodeURIComponent(ticketCode)}`);
+  qr.make();
+  const svg = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
 const addOns = [
   { id: 'popcorn', name: 'Bắp rang bơ', detail: 'Vừa · vị nguyên bản', price: 45000, icon: '🍿' },
   { id: 'duo', name: 'Combo đôi', detail: '1 bắp lớn + 2 nước vừa', price: 109000, icon: '🥤' },
@@ -845,6 +854,11 @@ function BookingPaymentConfirmation({ order, movie, time, seats, remainingSecond
         <div><span>Mã yêu cầu</span><strong>{order.reference}</strong></div>
         <div><span>Số tiền</span><strong>{Number(order.total || 0).toLocaleString('vi-VN')}đ</strong></div>
       </div>
+      {order.ticket?.qrDataUrl && <div className="payment-code-panel">
+        <strong>Mã vé · {order.reference}</strong>
+        <img className="ticket-qr-image" src={order.ticket.qrDataUrl} alt={`Mã QR vé ${order.reference}`} />
+        <a className="primary-button ticket-download" href={order.ticket.qrDataUrl} download={`vibe-ticket-${order.reference}.svg`}>Tải mã QR</a>
+      </div>}
       <button className="primary-button" onClick={() => onComplete(order)} type="button">Đóng</button>
     </div>;
   }
@@ -857,6 +871,11 @@ function BookingPaymentConfirmation({ order, movie, time, seats, remainingSecond
       <div><span>Phương thức</span><strong>{method?.label ?? 'Chưa xác định'}</strong></div>
       <div><span>Số tiền cần thanh toán</span><strong>{Number(order.total || 0).toLocaleString('vi-VN')}đ</strong></div>
     </div>
+    {order.ticket?.qrDataUrl && <div className="payment-code-panel">
+      <strong>Mã vé · {order.reference}</strong>
+      <img className="ticket-qr-image" src={order.ticket.qrDataUrl} alt={`Mã QR vé ${order.reference}`} />
+      <a className="primary-button ticket-download" href={order.ticket.qrDataUrl} download={`vibe-ticket-${order.reference}.svg`}>Tải mã QR</a>
+    </div>}
     <div className="payment-code-panel">
       <strong>{remainingSeconds > 0 ? `Thời gian giữ ghế còn ${countdown}` : 'Đã hết thời gian giữ ghế'}</strong>
       {remainingSeconds > 0 && method?.image
@@ -944,7 +963,12 @@ function MyTicketsDialog({ movieList, onClose }) {
       try {
         const result = await apiRequest('/api/bookings/mine');
         if (active) {
-          setTickets(result.items);
+          setTickets(result.items.map((booking) => ({
+            ...booking,
+            ticket: booking.ticketCode
+              ? { code: booking.ticketCode, qrDataUrl: createTicketQrDataUrl(booking.ticketCode) }
+              : null,
+          })));
           setError('');
         }
       } catch (requestError) {
@@ -987,6 +1011,7 @@ function MyTicketsDialog({ movieList, onClose }) {
                       <b>{Number(booking.total).toLocaleString('vi-VN')}đ</b>
                     </span>
                   </button>
+                  {booking.ticket?.qrDataUrl && <button className="ticket-qr-open" type="button" onClick={() => setSelectedTicket(booking)} aria-label={`Xem mã QR vé ${booking.reference}`}><img className="ticket-qr-image" src={booking.ticket.qrDataUrl} alt={`Mã QR vé ${booking.reference}`} /></button>}
                   <button className="my-ticket-detail-button" type="button" onClick={() => setSelectedTicket(booking)}>Chi tiết vé <ArrowRight size={14} /></button>
                 </article>;
               })
@@ -1168,7 +1193,8 @@ function BookingDialog({ booking, date, offers, onClose, onRequireAuth, onComple
     setBookingError('');
     try {
       const result = await apiRequest(`/api/bookings/${order.id}/${action}`, { method: 'POST' });
-      onComplete(result.booking);
+      if (action === 'confirm-payment') setOrder(result.booking);
+      else onComplete(result.booking);
     } catch (requestError) {
       setBookingError(requestError.message);
     } finally {

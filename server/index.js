@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from './httpApp.js';
-import QRCode from 'qrcode';
+import qrcode from 'qrcode-generator';
 import { cinemaLocations, cinemaProvinceIds, cinemas as seedCinemas, defaultSiteSettings, movies as seedMovies } from '../src/data.js';
 import { addCalendarDays, getHanoiDateKey } from '../src/dateTime.js';
 import { paymentMethodLabel, paymentMethods, supportedPaymentMethodIds } from '../src/paymentMethods.js';
@@ -256,9 +256,13 @@ function createTicket(booking) {
 
 async function ticketWithQr(ticket, request) {
   const ticketUrl = new URL(`/ticket/${encodeURIComponent(ticket.code)}`, getTicketPublicOrigin(request)).toString();
+  const qr = qrcode(0, 'M');
+  qr.addData(ticketUrl);
+  qr.make();
+  const svg = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
   return {
     ...ticket,
-    qrDataUrl: await QRCode.toDataURL(ticketUrl, { errorCorrectionLevel: 'M', margin: 1, width: 280 }),
+    qrDataUrl: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
   };
 }
 
@@ -292,7 +296,7 @@ function publicTicketDetails(booking) {
     offerCode: booking.offerCode ?? null,
     total: booking.total,
     paymentMethod: paymentMethodLabel(booking.paymentMethod),
-    ticketStatus: booking.ticket.status,
+    ticketStatus: bookingStatus(booking) === 'confirmed' ? booking.ticket.status : 'pending',
     checkedInAt: booking.ticket.checkedInAt ?? null,
   };
 }
@@ -821,6 +825,11 @@ app.get('/api/catalog', (_request, response) => response.json({
   settings: store.settings[0] ?? defaultSiteSettings,
 }));
 
+app.get('/api/version', (_request, response) => response.json({
+  version: 'pure-svg-qr-v1',
+  qrEngine: 'qrcode-generator',
+}));
+
 app.get('/api/bookings/availability', (request, response) => {
   const { movieId, cinemaId, date } = request.query;
   const location = cinemaLocations.find((item) => item.provinceId === cinemaId);
@@ -902,38 +911,39 @@ app.get('/api/bookings/mine', requireUser, async (request, response) => {
   const bookings = store.bookings
     .filter((booking) => booking.userId === request.user.id)
     .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
-  try {
-    const items = await Promise.all(bookings.map(async (booking) => {
-      const status = bookingStatus(booking);
-      const ticket = status === 'confirmed' && booking.ticket?.status === 'valid'
-        ? await ticketWithQr(booking.ticket, request)
-        : null;
-      return {
-        reference: booking.reference,
-        movieTitle: booking.movieTitle,
-        cinemaName: booking.cinemaName,
-        date: booking.date,
-        time: booking.time,
-        seats: booking.seats,
-        total: booking.total,
-        seatTypes: booking.seatTypes ?? [],
-        addOns: booking.addOns ?? [],
-        discount: booking.discount ?? 0,
-        offerCode: booking.offerCode ?? '',
-        paymentMethod: booking.paymentMethod ?? '',
-        customer: booking.customer ?? null,
-        ticketStatus: booking.ticket?.status ?? null,
-        checkedInAt: booking.ticket?.checkedInAt ?? null,
-        status,
-        paymentStatus: booking.paymentStatus ?? null,
-        createdAt: booking.createdAt,
-        ticket,
-      };
-    }));
-    response.json({ items });
-  } catch (qrError) {
-    response.status(500).json({ error: `Không tạo được mã QR vé: ${qrError.message}` });
-  }
+  let historyChanged = false;
+  const items = await Promise.all(bookings.map(async (booking) => {
+    const status = bookingStatus(booking);
+    if (!booking.ticket && ['confirmed', 'pending-manual-confirmation', 'pending-payment'].includes(status)) {
+      createTicket(booking);
+      historyChanged = true;
+    }
+    return {
+      reference: booking.reference,
+      movieTitle: booking.movieTitle,
+      cinemaName: booking.cinemaName,
+      date: booking.date,
+      time: booking.time,
+      seats: booking.seats,
+      total: booking.total,
+      seatTypes: booking.seatTypes ?? [],
+      addOns: booking.addOns ?? [],
+      discount: booking.discount ?? 0,
+      offerCode: booking.offerCode ?? '',
+      paymentMethod: booking.paymentMethod ?? '',
+      customer: booking.customer ?? null,
+      ticketStatus: booking.ticket?.status ?? null,
+      checkedInAt: booking.ticket?.checkedInAt ?? null,
+      ticketCode: booking.ticket?.code ?? null,
+      importedFromLocal: booking.importedFromLocal ?? false,
+      status,
+      paymentStatus: booking.paymentStatus ?? null,
+      createdAt: booking.createdAt,
+      ticket: null,
+    };
+  }));
+  if (historyChanged) await saveStore();
+  response.json({ items });
 });
 
 app.post('/api/bookings', requireUser, async (request, response) => {
@@ -1037,11 +1047,11 @@ app.post('/api/bookings', requireUser, async (request, response) => {
     createdAt,
     expiresAt: new Date(Date.now() + bookingHoldDurationMs).toISOString(),
   };
-  let voucherTicket;
-  if (isVoucherFullyDiscounted) {
+  let bookingTicket = null;
+  if (!usesVnpay) {
     createTicket(booking);
     try {
-      voucherTicket = await ticketWithQr(booking.ticket, request);
+      bookingTicket = await ticketWithQr(booking.ticket, request);
     } catch (qrError) {
       return response.status(500).json({ error: `Không tạo được mã QR vé: ${qrError.message}` });
     }
@@ -1057,7 +1067,7 @@ app.post('/api/bookings', requireUser, async (request, response) => {
     });
     return response.status(201).json({ booking, checkoutUrl });
   }
-  response.status(201).json({ booking: isVoucherFullyDiscounted ? { ...booking, ticket: voucherTicket } : booking });
+  response.status(201).json({ booking: bookingTicket ? { ...booking, ticket: bookingTicket } : booking });
 });
 
 app.post('/api/bookings/:id/cancel', requireUser, async (request, response) => {
@@ -1100,7 +1110,14 @@ app.post('/api/bookings/:id/confirm-payment', requireUser, async (request, respo
     booking.paymentReportedAt = new Date().toISOString();
     await saveStore();
   }
-  response.json({ booking });
+  if (!booking.ticket) createTicket(booking);
+  try {
+    const ticket = await ticketWithQr(booking.ticket, request);
+    await saveStore();
+    response.json({ booking: { ...booking, ticket } });
+  } catch (qrError) {
+    response.status(500).json({ error: `Không tạo được mã QR vé: ${qrError.message}` });
+  }
 });
 
 function vnpayCallbackParams(request) {
@@ -1337,6 +1354,29 @@ app.get('/api/admin/bookings', requireAdmin, (_request, response) => response.js
     .sort((left, right) => right.createdAt.localeCompare(left.createdAt)),
 }));
 
+app.post('/api/admin/migrate-local-booking', requireAdmin, async (request, response) => {
+  const { targetEmail, booking } = request.body ?? {};
+  if (typeof targetEmail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail.trim())
+    || !booking || typeof booking !== 'object' || Array.isArray(booking)
+    || typeof booking.id !== 'string' || !booking.id
+    || typeof booking.userId !== 'string' || !booking.userId
+    || typeof booking.reference !== 'string' || !booking.reference
+    || typeof booking.movieId !== 'string' || typeof booking.movieTitle !== 'string'
+    || typeof booking.cinemaId !== 'string' || typeof booking.cinemaName !== 'string'
+    || typeof booking.date !== 'string' || typeof booking.time !== 'string'
+    || !Array.isArray(booking.seats) || booking.seats.length === 0 || booking.seats.some((seat) => typeof seat !== 'string')
+    || !Number.isFinite(booking.total) || typeof booking.createdAt !== 'string') {
+    return response.status(400).json({ error: 'Thông tin đơn cần nhập không hợp lệ.' });
+  }
+  const targetUser = store.users.find((user) => user.email === targetEmail.trim().toLowerCase());
+  if (!targetUser) return response.status(404).json({ error: 'Tài khoản đích chưa được đăng ký trên website.' });
+
+  const result = mergeLocalHistoryBooking(store.bookings, targetUser, booking);
+  if (result === 'conflict') return response.status(409).json({ error: 'Mã đơn đã tồn tại và không thể nhập an toàn.' });
+  if (result === 'imported') await saveStore();
+  response.status(result === 'imported' ? 201 : 200).json({ imported: result === 'imported' });
+});
+
 app.patch('/api/admin/bookings/:id', requireAdmin, async (request, response) => {
   const booking = store.bookings.find((item) => item.id === request.params.id);
   if (!booking) return response.status(404).json({ error: 'Không tìm thấy yêu cầu đặt chỗ.' });
@@ -1480,6 +1520,19 @@ function bookingStatus(booking) {
 function bookingHoldsSeats(booking) {
   const status = bookingStatus(booking);
   return status === 'confirmed' || status === 'pending-manual-confirmation' || status === 'pending-payment';
+}
+
+export function mergeLocalHistoryBooking(bookings, targetUser, booking) {
+  const byId = bookings.find((item) => item.id === booking.id);
+  const byReference = bookings.find((item) => item.reference === booking.reference);
+  if (byId || byReference) {
+    if (byId && byReference && byId === byReference
+      && byId.userId === targetUser.id && byId.reference === booking.reference) return 'exists';
+    return 'conflict';
+  }
+  const importedBooking = { ...booking, userId: targetUser.id, importedFromLocal: true };
+  bookings.push(importedBooking);
+  return 'imported';
 }
 
 function validateShowtimesByCinemaDate(value, cinemaIds) {
