@@ -27,17 +27,18 @@ Frontend gửi request tới các endpoint `/api`. Vite chuyển tiếp request 
 
 ## Triển khai Cloudflare
 
-API ứng dụng chạy trên Cloudflare Worker với D1 và KV; Durable Object điều phối request API. Cloudflare Pages phục vụ giao diện tại `vibecinemas.pages.dev` và Pages Function chuyển tiếp `/api/*` đến Worker. D1 lưu dữ liệu ứng dụng; KV lưu poster ảnh. Tài khoản hiện chưa bật R2, nên KV được dùng cho poster (giới hạn upload hiện tại là 5 MB). Cấu hình Worker nằm trong `wrangler.worker.jsonc`; Pages dùng `wrangler.jsonc`.
+API ứng dụng chạy trên Cloudflare Worker với D1 và KV; Durable Object điều phối request API. Pages Function chuyển tiếp `/api/*` đến Worker tại `vibecinemas.phamhongnhu2412.workers.dev`. D1 lưu dữ liệu ứng dụng; KV lưu poster ảnh. Tài khoản hiện chưa bật R2, nên KV được dùng cho poster (giới hạn upload hiện tại là 5 MB). Cấu hình Worker nằm trong `wrangler.worker.jsonc`; cấu hình Pages Direct Upload nằm trong `wrangler.jsonc`.
 
-Pages hiện dùng Direct Upload nên không tự deploy khi GitHub thay đổi. Cloudflare không cho đổi project Direct Upload sang Git integration; muốn tự động deploy từ GitHub sau này cần tạo Pages project mới có kết nối Git.
+Pages Git-connected tại `vibecinemas-git.pages.dev` kết nối repo riêng tư [dotrungbd/vibecinemas](https://github.com/dotrungbd/vibecinemas), tự build nhánh `main` bằng `npm run build` và publish thư mục `dist`. Project Direct Upload cũ `vibecinemas.pages.dev` vẫn được giữ lại; lệnh `npm run deploy:pages` chỉ cập nhật project cũ, không cập nhật project Git-connected. Hai Pages project và Worker hiện nằm ở các Cloudflare account khác nhau. `PAYMENT_PUBLIC_URL` trong `wrangler.worker.jsonc` vẫn trỏ về `https://vibecinemas.pages.dev`; nếu muốn VNPay quay về hostname Git-connected, cần đổi giá trị này và redeploy Worker.
 
 ```powershell
 wrangler d1 migrations apply vibecinemas-db --remote
 npm run deploy:cloudflare
+# Chỉ cập nhật Pages Direct Upload cũ:
 npm run deploy:pages
 ```
 
-Sau khi deploy, thêm các giá trị bí mật `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `GEMINI_API_KEY`, `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` trong Cloudflare Dashboard → Workers & Pages → Settings → Variables and Secrets. `PAYMENT_PUBLIC_URL` đã được đặt thành URL Worker trong `wrangler.jsonc`; cập nhật biến này nếu dùng domain riêng. Không đưa các giá trị bí mật vào mã nguồn hoặc chat.
+Sau khi deploy Worker, thêm các giá trị bí mật `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `GEMINI_API_KEY`, `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` trong Cloudflare Dashboard → Workers & Pages → Settings → Variables and Secrets. `PAYMENT_PUBLIC_URL` được cấu hình trong `wrangler.worker.jsonc`; cập nhật biến này nếu dùng domain riêng. Không đưa các giá trị bí mật vào mã nguồn hoặc chat.
 
 Cloudflare sẽ khởi tạo một kho dữ liệu mới từ catalog mẫu. Dữ liệu trong `server/data/store.json` và ảnh poster cục bộ không tự được tải lên; file này có thể chứa dữ liệu tài khoản/đơn hàng và cần được xử lý riêng trước khi chuyển. Sau khi cấu hình secrets, đăng ký admin theo `ADMIN_EMAIL`/`ADMIN_PASSWORD` đã đặt.
 
