@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 542" role="img" aria-labelledby="title">
+  <title id="title">Minh họa nguyên bản cho ĐIỂM MÙ - Tài liệu</title>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#122d3d"/>
+      <stop offset="1" stop-color="#59838a"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#f4d197" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#f4d197" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="542" fill="url(#background)"/>
+  <circle cx="102" cy="176" r="210" fill="url(#glow)"/>
+  
+      <circle cx="102" cy="177" r="57" fill="#f4d197" opacity=".78"/>
+      <path d="M0 271h400v5H0zm0 48h400v3H0zm0 64h400v4H0z" fill="#a9d0c0" opacity=".75"/>
+      <path d="M0 339q72-47 145 0t145 0 110 0v203H0Z" fill="#183b4a" opacity=".8"/>
+      <path d="M0 403q96-47 193 0t207 0v139H0Z" fill="#122b3b" opacity=".92"/>
+      <path d="M102 236v201m-80-21h160M47 271l55 166 57-166" fill="none" stroke="#f3dbb1" stroke-width="3" opacity=".32"/>
+  <path d="M0 500q100-22 200 0t200 0" fill="none" stroke="#f4d197" stroke-width="2" opacity=".3"/>
+  <path d="M24 24h30M24 24v30m322-30h30m0 0v30M24 488v30m0 0h30m292 0h30m0 0v-30" fill="none" stroke="#fff" stroke-width="2" opacity=".3"/>
+</svg>

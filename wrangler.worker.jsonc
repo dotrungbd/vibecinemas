@@ -1,0 +1,46 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "vibecinemas",
+  "main": "./worker.js",
+  "compatibility_date": "2026-10-19",
+  "compatibility_flags": ["nodejs_compat", "enable_nodejs_http_server_modules"],
+  "assets": {
+    "directory": "./dist/",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "API_COORDINATOR",
+        "class_name": "ApiCoordinator"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["ApiCoordinator"]
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vibecinemas-db",
+      "database_id": "a151e85a-95b4-4d85-a822-ac4e5a8c6b79",
+      "migrations_dir": "./migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "POSTERS",
+      "id": "8cad38b91fd3427faa0b95eefc57759b"
+    }
+  ],
+  "vars": {
+    "NODE_ENV": "production",
+    "PAYMENT_PUBLIC_URL": "https://vibecinemas.pages.dev",
+    "GEMINI_MODEL": "gemini-3.5-flash-lite"
+  }
+}

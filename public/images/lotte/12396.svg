@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 542" role="img" aria-labelledby="title">
+  <title id="title">Minh họa nguyên bản cho YÊU SAI YÊU LẠI! - Tình cảm</title>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#40223c"/>
+      <stop offset="1" stop-color="#ba6578"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#ffd5b5" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#ffd5b5" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="542" fill="url(#background)"/>
+  <circle cx="137" cy="141" r="210" fill="url(#glow)"/>
+  
+      <circle cx="109" cy="170" r="73" fill="#ffd5b5" opacity=".55"/>
+      <circle cx="174" cy="170" r="73" fill="#e8a5ae" opacity=".68"/>
+      <path d="M0 304c88-84 136 89 219 9s117-60 181-16v245H0Z" fill="#482744" opacity=".76"/>
+      <path d="M0 374c99-69 145 57 238 8s116-41 162 8" fill="none" stroke="#ffe2c6" stroke-width="7" opacity=".72"/>
+      <g fill="#ffd5b5" opacity=".8"><circle cx="98" cy="92" r="4"/><circle cx="260" cy="115" r="5"/><circle cx="342" cy="226" r="3"/></g>
+  <path d="M0 500q100-22 200 0t200 0" fill="none" stroke="#ffd5b5" stroke-width="2" opacity=".3"/>
+  <path d="M24 24h30M24 24v30m322-30h30m0 0v30M24 488v30m0 0h30m292 0h30m0 0v-30" fill="none" stroke="#fff" stroke-width="2" opacity=".3"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 542" role="img" aria-labelledby="title">
+  <title id="title">Minh họa nguyên bản cho WERWULF MA SÓI - Kinh dị</title>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#180f27"/>
+      <stop offset="1" stop-color="#713d54"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#e9b18a" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#e9b18a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="542" fill="url(#background)"/>
+  <circle cx="165" cy="185" r="210" fill="url(#glow)"/>
+  
+      <circle cx="165" cy="116" r="52" fill="#e9b18a" opacity=".72"/>
+      <path d="M0 335 90 256l49 38 86-124 55 83 63-45 57 43v291H0Z" fill="#171526" opacity=".92"/>
+      <path d="M120 348v-76l45-37 47 37v76m-74-26h15v26h-15m41-26h15v26h-15" fill="#9e6377" opacity=".9"/>
+      <path d="M0 373q90-40 180 0t220 0v169H0Z" fill="#101321" opacity=".78"/>
+  <path d="M0 500q100-22 200 0t200 0" fill="none" stroke="#e9b18a" stroke-width="2" opacity=".3"/>
+  <path d="M24 24h30M24 24v30m322-30h30m0 0v30M24 488v30m0 0h30m292 0h30m0 0v-30" fill="none" stroke="#fff" stroke-width="2" opacity=".3"/>
+</svg>

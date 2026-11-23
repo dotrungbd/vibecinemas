@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 542" role="img" aria-labelledby="title">
+  <title id="title">Minh họa nguyên bản cho THÁM TỬ KIÊN: LỜI NGUYỀN HOÀNG KIM - Giật gân</title>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111f38"/>
+      <stop offset="1" stop-color="#a94b38"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#ffcb79" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#ffcb79" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="542" fill="url(#background)"/>
+  <circle cx="228" cy="134" r="210" fill="url(#glow)"/>
+  
+      <circle cx="228" cy="134" r="88" fill="#88b5d5" opacity=".65"/>
+      <circle cx="228" cy="134" r="53" fill="#ffcb79" opacity=".8"/>
+      <path d="m0 124 148 80L12 211l180 40L0 294m400-177-137 77 126-17-176 71 187-8" fill="none" stroke="#f4d5a5" stroke-width="7" opacity=".48"/>
+      <path d="m0 370 95-55 44 31 69-113 65 82 47-42 80 46v223H0Z" fill="#152137" opacity=".9"/>
+      <path d="m204 156 26-55 28 55-27 28z" fill="#fff0c8" opacity=".78"/>
+  <path d="M0 500q100-22 200 0t200 0" fill="none" stroke="#ffcb79" stroke-width="2" opacity=".3"/>
+  <path d="M24 24h30M24 24v30m322-30h30m0 0v30M24 488v30m0 0h30m292 0h30m0 0v-30" fill="none" stroke="#fff" stroke-width="2" opacity=".3"/>
+</svg>

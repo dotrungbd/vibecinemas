@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 542" role="img" aria-labelledby="title">
+  <title id="title">Minh họa nguyên bản cho HOÀNG HẬU CUỐI CÙNG - Chính kịch lịch sử</title>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#182b3d"/>
+      <stop offset="1" stop-color="#92745e"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#efd0a0" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#efd0a0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="542" fill="url(#background)"/>
+  <circle cx="200" cy="120" r="210" fill="url(#glow)"/>
+  <circle cx="95" cy="130" r="67" fill="#efd0a0" opacity=".78"/>
+  <path d="M60 382V240a140 140 0 0 1 280 0v142Z" fill="#9a7960" opacity=".84"/>
+  <path d="M122 382V240a78 78 0 0 1 156 0v142Z" fill="#18283b" opacity=".9"/>
+  <path d="M0 382q100-58 200 0t200 0v160H0Z" fill="#18283b" opacity=".94"/>
+  <path d="M0 431h400M100 306v75m200-75v75M200 240v142" fill="none" stroke="#f0d7b1" stroke-width="4" opacity=".5"/>
+  <path d="M0 500q100-22 200 0t200 0" fill="none" stroke="#efd0a0" stroke-width="2" opacity=".3"/>
+  <path d="M24 24h30M24 24v30m322-30h30m0 0v30M24 488v30m0 0h30m292 0h30m0 0v-30" fill="none" stroke="#fff" stroke-width="2" opacity=".3"/>
+</svg>

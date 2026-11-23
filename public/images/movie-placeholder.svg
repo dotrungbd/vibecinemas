@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 542" role="img" aria-labelledby="title">
+  <title id="title">Poster phim đang cập nhật</title>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#293b52"/>
+      <stop offset="1" stop-color="#111a28"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="542" fill="url(#background)"/>
+  <g fill="none" stroke="#9eafc4" stroke-linecap="round" stroke-linejoin="round" stroke-width="8" opacity=".8">
+    <rect x="139" y="195" width="122" height="92" rx="8"/>
+    <path d="m183 221 43 20-43 20zM154 209v9m0 16v9m0 16v9m92-59v9m0 16v9m0 16v9"/>
+  </g>
+  <text x="200" y="342" fill="#e6edf6" font-family="Arial, sans-serif" font-size="21" font-weight="700" text-anchor="middle">POSTER ĐANG CẬP NHẬT</text>
+  <text x="200" y="374" fill="#a9b8cb" font-family="Arial, sans-serif" font-size="16" text-anchor="middle">Vibe Cinemas</text>
+</svg>

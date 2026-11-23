@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 542" role="img" aria-labelledby="title">
+  <title id="title">Minh họa nguyên bản cho BTS WORLD TOUR &apos;ARIRANG&apos; IN KAOHSIUNG: LIVE VIEWING - Trình chiếu trực tiếp</title>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17153b"/>
+      <stop offset="1" stop-color="#59469a"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#f4c989" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#f4c989" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="542" fill="url(#background)"/>
+  <circle cx="186" cy="218" r="210" fill="url(#glow)"/>
+  
+      <path d="M75 0 174 292H0Zm250 0-99 292h174Z" fill="#f4c989" opacity=".2"/>
+      <circle cx="186" cy="209" r="92" fill="none" stroke="#d47db1" stroke-width="4" opacity=".7"/>
+      <circle cx="186" cy="209" r="61" fill="none" stroke="#f4c989" stroke-width="5" opacity=".85"/>
+      <circle cx="186" cy="209" r="20" fill="#f4c989"/>
+      <g fill="#d47db1" opacity=".85"><rect x="88" y="357" width="15" height="74" rx="7"/><rect x="122" y="339" width="15" height="92" rx="7"/><rect x="156" y="321" width="15" height="110" rx="7"/><rect x="190" y="357" width="15" height="74" rx="7"/><rect x="224" y="339" width="15" height="92" rx="7"/><rect x="258" y="321" width="15" height="110" rx="7"/><rect x="292" y="357" width="15" height="74" rx="7"/></g>
+      <path d="M0 451h400v91H0z" fill="#15162d" opacity=".8"/>
+  <path d="M0 500q100-22 200 0t200 0" fill="none" stroke="#f4c989" stroke-width="2" opacity=".3"/>
+  <path d="M24 24h30M24 24v30m322-30h30m0 0v30M24 488v30m0 0h30m292 0h30m0 0v-30" fill="none" stroke="#fff" stroke-width="2" opacity=".3"/>
+</svg>

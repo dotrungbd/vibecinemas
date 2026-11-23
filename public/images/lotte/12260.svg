@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 542" role="img" aria-labelledby="title">
+  <title id="title">Minh họa nguyên bản cho CHUYẾN ĐI NHỚ ĐỜI - Gia đình, Hài</title>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#19445a"/>
+      <stop offset="1" stop-color="#db8a56"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#ffe1a0" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#ffe1a0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="542" fill="url(#background)"/>
+  <circle cx="235" cy="205" r="210" fill="url(#glow)"/>
+  
+      <circle cx="235" cy="162" r="72" fill="#ffe1a0" opacity=".87"/>
+      <path d="M58 292v-86a50 50 0 0 1 100 0v86Zm172 0v-67a42 42 0 0 1 84 0v67Z" fill="#8ecdb7" opacity=".82"/>
+      <path d="M0 352q95-67 190 0t210 0v190H0Z" fill="#174153" opacity=".85"/>
+      <g fill="#fff2cb" opacity=".86"><circle cx="69" cy="105" r="6"/><circle cx="291" cy="130" r="5"/><circle cx="240" cy="84" r="4"/></g>
+      <path d="M0 425q100-42 200 0t200 0" fill="none" stroke="#91cfbb" stroke-width="9" opacity=".68"/>
+  <path d="M0 500q100-22 200 0t200 0" fill="none" stroke="#ffe1a0" stroke-width="2" opacity=".3"/>
+  <path d="M24 24h30M24 24v30m322-30h30m0 0v30M24 488v30m0 0h30m292 0h30m0 0v-30" fill="none" stroke="#fff" stroke-width="2" opacity=".3"/>
+</svg>

@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Demo vé QR | Vibe Cinemas</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #1f2937;
+      background: #f2f4f7;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { min-width: 320px; margin: 0; background: #f2f4f7; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .page { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 48px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    .brand { margin: 0; color: #13223a; font-size: 19px; font-weight: 900; letter-spacing: 1.5px; }
+    .topbar a { color: #315a91; font-size: 12px; font-weight: 700; text-decoration: none; }
+    .intro { margin-bottom: 18px; }
+    .intro h1 { margin: 0 0 7px; color: #182538; font-size: clamp(22px, 4vw, 30px); }
+    .intro p { max-width: 740px; margin: 0; color: #697586; font-size: 13px; line-height: 1.6; }
+    .notice { margin: 16px 0 22px; padding: 12px 14px; border: 1px solid #f0d99c; border-radius: 8px; color: #76530a; background: #fff8df; font-size: 11px; line-height: 1.6; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); gap: 18px; align-items: start; }
+    .panel { padding: 20px; border: 1px solid #e0e5ec; border-radius: 12px; background: #fff; box-shadow: 0 8px 26px rgba(27,39,57,.05); }
+    .panel h2 { margin: 0 0 16px; color: #1d2b40; font-size: 16px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field span { color: #667085; font-size: 10px; font-weight: 800; letter-spacing: .45px; }
+    .field input { width: 100%; height: 39px; padding: 0 10px; border: 1px solid #d6dde7; border-radius: 6px; color: #26364b; background: #fff; font-size: 12px; }
+    .field input:focus { outline: 2px solid #c8dcff; border-color: #3b78d8; }
+    .primary, .secondary, .action { min-height: 39px; padding: 0 13px; border: 0; border-radius: 6px; font-size: 11px; font-weight: 800; }
+    .primary { color: #fff; background: #155ec8; }
+    .primary:hover { background: #0e4ea9; }
+    .secondary { border: 1px solid #d5deeb; color: #315174; background: #f8fafc; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+    .qr-area { display: grid; justify-items: center; gap: 10px; margin-top: 17px; padding-top: 16px; border-top: 1px dashed #d5dce5; }
+    #qrcode { min-width: 220px; min-height: 220px; display: grid; place-items: center; padding: 8px; border: 1px solid #edf0f4; border-radius: 8px; background: #fff; }
+    #qrcode img, #qrcode canvas { display: block; max-width: 100%; height: auto; }
+    .qr-link { width: 100%; overflow-wrap: anywhere; color: #50627a; font-size: 10px; line-height: 1.5; text-align: center; }
+    .scanner-panel { margin-top: 18px; }
+    #qr-reader { width: 100%; margin-top: 12px; overflow: hidden; border-radius: 8px; }
+    #qr-reader video { border-radius: 6px; }
+    .scanner-status { min-height: 18px; margin: 9px 0 0; color: #667085; font-size: 11px; line-height: 1.5; }
+    .receipt-wrap { display: flex; justify-content: center; }
+    .receipt { width: min(100%, 400px); padding: 24px; border: 1px solid #e1e4e9; border-radius: 5px; background: #fff; }
+    .receipt-empty { margin: 0; padding: 42px 12px; color: #778396; font-size: 12px; line-height: 1.6; text-align: center; }
+    .receipt-head { display: flex; align-items: center; flex-direction: column; padding-bottom: 15px; border-bottom: 1px dashed #cbd0d8; text-align: center; }
+    .receipt-head h3 { margin: 0; color: #172335; font-size: 22px; font-weight: 900; letter-spacing: 1.4px; }
+    .receipt-head p { margin: 5px 0 10px; color: #687487; font-size: 10px; }
+    .badge { padding: 5px 9px; border-radius: 999px; color: #17613a; background: #dcfce7; font-size: 9px; font-weight: 900; letter-spacing: .5px; }
+    .receipt-movie { padding: 15px 0 12px; }
+    .receipt-movie span { color: #46505e; font-size: 11px; font-weight: 900; }
+    .receipt-movie h4 { margin: 6px 0 0; color: #202936; font-size: 15px; line-height: 1.45; }
+    .receipt-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 15px; margin: 0; padding: 12px 0 15px; border-bottom: 1px dashed #cbd0d8; }
+    .receipt-details div { min-width: 0; }
+    .receipt-details dt { margin-bottom: 4px; color: #737d8c; font-size: 9px; }
+    .receipt-details dd { margin: 0; color: #252d39; font-size: 11px; font-weight: 700; overflow-wrap: anywhere; }
+    .receipt-lines { display: grid; gap: 9px; padding: 14px 0; border-bottom: 1px dashed #cbd0d8; }
+    .receipt-line { display: flex; justify-content: space-between; gap: 12px; color: #485261; font-size: 10px; }
+    .receipt-line strong { color: #2b3441; text-align: right; }
+    .receipt-total { margin-top: 2px; padding-top: 10px; border-top: 1px dashed #cbd0d8; color: #202936; font-size: 13px; font-weight: 900; }
+    .receipt-total strong { font-size: 15px; }
+    .receipt-state { padding-top: 12px; color: #526074; font-size: 10px; line-height: 1.6; }
+    .receipt-state strong { color: #26354a; }
+    .staff-actions { display: grid; gap: 8px; margin-top: 14px; }
+    .action { width: 100%; border: 1px solid #cbd9ee; color: #224d81; background: #f4f8ff; }
+    .action:hover:not(:disabled) { background: #e7f0ff; }
+    .action:disabled { cursor: default; opacity: .58; }
+    .receipt-foot { padding-top: 14px; color: #778396; font-size: 9px; line-height: 1.55; text-align: center; }
+    .receipt-foot strong { display: block; margin-top: 6px; color: #485261; font-size: 10px; }
+    .small-note { margin: 12px 0 0; color: #788396; font-size: 10px; line-height: 1.5; }
+
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .page { width: min(100% - 22px, 560px); padding-top: 18px; }
+      .panel { padding: 16px; }
+    }
+    @media (max-width: 420px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .receipt { padding: 20px 17px; }
+    }
+    @media print {
+      body { background: #fff; }
+      .topbar, .intro, .notice, .layout > .panel:first-child { display: none; }
+      .page, .layout, .receipt-wrap { display: block; width: 100%; margin: 0; padding: 0; }
+      .panel { padding: 0; border: 0; box-shadow: none; }
+      .receipt { width: 100%; border: 0; }
+      .staff-actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <p class="brand">VIBE CINEMAS</p>
+      <a href="/">Về website</a>
+    </header>
+    <section class="intro">
+      <h1>Demo vé QR & xác nhận tại rạp</h1>
+      <p>Tạo mã QR chứa đường dẫn và thông tin vé; mở đường dẫn để xem biên nhận, hoặc dùng camera trên web để quét và thử xác nhận vào rạp / nhận bắp nước.</p>
+    </section>
+    <p class="notice"><strong>Bản demo độc lập:</strong> dữ liệu vé nằm trong URL và trạng thái xác nhận chỉ lưu trên trình duyệt này, không đồng bộ giữa nhân viên, không chống làm giả và không dùng để soát vé thật. Không nhập thông tin cá nhân. Camera cần quyền truy cập và trang chạy trên HTTPS hoặc localhost; CDN cần kết nối Internet.</p>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="create-heading">
+        <h2 id="create-heading">1. Tạo vé thử</h2>
+        <form id="ticket-form">
+          <div class="form-grid">
+            <label class="field full"><span>TÊN PHIM</span><input name="movie" value="Ngày Con Còn Mẹ" required></label>
+            <label class="field"><span>RẠP</span><input name="cinema" value="Vibe Cinemas" required></label>
+            <label class="field"><span>PHÒNG</span><input name="room" value="Phòng 03" required></label>
+            <label class="field"><span>NGÀY</span><input name="date" type="date" value="2026-11-18" required></label>
+            <label class="field"><span>SUẤT</span><input name="time" type="time" value="19:30" required></label>
+            <label class="field full"><span>GHẾ</span><input name="seats" value="A5, A6" required></label>
+            <label class="field full"><span>BẮP NƯỚC</span><input name="food" value="1 bắp vừa, 2 nước ngọt"></label>
+            <label class="field"><span>TỔNG TIỀN (VND)</span><input name="amount" type="number" min="0" step="1000" value="194000" required></label>
+            <label class="field"><span>MÃ VÉ</span><input name="ticketId" value="VIBE-DEMO-001" required></label>
+            <label class="field full"><span>PHƯƠNG THỨC THANH TOÁN</span><input name="payment" value="Tiền mặt"></label>
+          </div>
+          <div class="actions">
+            <button class="primary" type="submit">Tạo thông tin vé & QR</button>
+            <button class="secondary" id="copy-link" type="button" disabled>Sao chép link vé</button>
+          </div>
+        </form>
+        <div class="qr-area">
+          <div id="qrcode" aria-label="Mã QR vé thử"></div>
+          <a class="qr-link" id="ticket-link" href="#" hidden></a>
+        </div>
+      </section>
+
+      <div>
+        <section class="panel receipt-wrap" aria-label="Chi tiết vé">
+          <article class="receipt" id="receipt">
+            <p class="receipt-empty">Tạo vé thử hoặc quét một mã QR để xem biên nhận.</p>
+          </article>
+        </section>
+        <section class="panel scanner-panel">
+          <h2>2. Quét mã QR tại rạp</h2>
+          <button class="primary" id="start-scan" type="button">Quét mã QR</button>
+          <div id="qr-reader"></div>
+          <p class="scanner-status" id="scanner-status" role="status">Nhấn nút và cho phép truy cập camera.</p>
+          <p class="small-note">Sau khi quét, kiểm tra phim, ghế và mã vé trước khi xác nhận.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" referrerpolicy="no-referrer"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" referrerpolicy="no-referrer"></script>
+  <script>
+    const form = document.querySelector('#ticket-form');
+    const qrContainer = document.querySelector('#qrcode');
+    const ticketLink = document.querySelector('#ticket-link');
+    const copyLinkButton = document.querySelector('#copy-link');
+    const receipt = document.querySelector('#receipt');
+    const startScanButton = document.querySelector('#start-scan');
+    const scannerStatus = document.querySelector('#scanner-status');
+    const scannerElementId = 'qr-reader';
+    const storagePrefix = 'vibe-ticket-demo:';
+    let activeTicket = null;
+    let scanner = null;
+    let handlingScan = false;
+
+    function showScannerMessage(message) {
+      scannerStatus.textContent = message;
+    }
+
+    function getSavedState(ticketId) {
+      try {
+        return JSON.parse(localStorage.getItem(storagePrefix + ticketId) || '{}');
+      } catch {
+        showScannerMessage('Không đọc được trạng thái đã lưu trong trình duyệt.');
+        return {};
+      }
+    }
+
+    function saveState(ticketId, state) {
+      try {
+        localStorage.setItem(storagePrefix + ticketId, JSON.stringify(state));
+        return true;
+      } catch {
+        showScannerMessage('Trình duyệt không cho phép lưu trạng thái. Hãy bật quyền lưu dữ liệu rồi thử lại.');
+        return false;
+      }
+    }
+
+    function readTicketFromForm() {
+      const values = new FormData(form);
+      return {
+        movie: String(values.get('movie') || '').trim(),
+        cinema: String(values.get('cinema') || '').trim(),
+        room: String(values.get('room') || '').trim(),
+        date: String(values.get('date') || ''),
+        time: String(values.get('time') || ''),
+        seats: String(values.get('seats') || '').trim(),
+        food: String(values.get('food') || '').trim(),
+        amount: Number(values.get('amount')),
+        ticketId: String(values.get('ticketId') || '').trim(),
+        payment: String(values.get('payment') || '').trim(),
+        status: 'valid',
+      };
+    }
+
+    function makeTicketUrl(ticket) {
+      const url = new URL(window.location.href);
+      url.search = '';
+      url.hash = '';
+      const params = new URLSearchParams({
+        movie: ticket.movie,
+        cinema: ticket.cinema,
+        room: ticket.room,
+        date: ticket.date,
+        time: ticket.time,
+        seats: ticket.seats,
+        food: ticket.food,
+        amount: String(ticket.amount),
+        ticketId: ticket.ticketId,
+        payment: ticket.payment,
+        status: 'valid',
+      });
+      url.search = params.toString();
+      return url.href;
+    }
+
+    function appendLine(parent, label, value, className = '') {
+      const line = document.createElement('div');
+      line.className = `receipt-line ${className}`.trim();
+      const name = document.createElement('span');
+      name.textContent = label;
+      const amount = document.createElement('strong');
+      amount.textContent = value;
+      line.append(name, amount);
+      parent.append(line);
+    }
+
+    function formatDate(date) {
+      if (!date) return '—';
+      const parsed = new Date(`${date}T12:00:00`);
+      return Number.isNaN(parsed.getTime()) ? date : new Intl.DateTimeFormat('vi-VN').format(parsed);
+    }
+
+    function renderTicket(ticket) {
+      activeTicket = ticket;
+      const saved = getSavedState(ticket.ticketId);
+      receipt.replaceChildren();
+
+      const header = document.createElement('header');
+      header.className = 'receipt-head';
+      const brand = document.createElement('h3');
+      brand.textContent = 'VIBE CINEMAS';
+      const order = document.createElement('p');
+      order.textContent = `MÃ VÉ: ${ticket.ticketId}`;
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.textContent = ticket.status === 'valid' ? 'HỢP LỆ' : 'KHÔNG HỢP LỆ';
+      header.append(brand, order, badge);
+      receipt.append(header);
+
+      const movieSection = document.createElement('section');
+      movieSection.className = 'receipt-movie';
+      const movieLabel = document.createElement('span');
+      movieLabel.textContent = 'PHIM';
+      const movieName = document.createElement('h4');
+      movieName.textContent = ticket.movie || '—';
+      movieSection.append(movieLabel, movieName);
+      receipt.append(movieSection);
+
+      const details = document.createElement('dl');
+      details.className = 'receipt-details';
+      [
+        ['Ngày', formatDate(ticket.date)],
+        ['Suất', ticket.time || '—'],
+        ['Rạp', ticket.cinema || '—'],
+        ['Phòng', ticket.room || '—'],
+        ['Ghế', ticket.seats || '—'],
+      ].forEach(([label, value]) => {
+        const row = document.createElement('div');
+        const term = document.createElement('dt');
+        term.textContent = label;
+        const description = document.createElement('dd');
+        description.textContent = value;
+        row.append(term, description);
+        details.append(row);
+      });
+      receipt.append(details);
+
+      const lines = document.createElement('section');
+      lines.className = 'receipt-lines';
+      if (ticket.food) appendLine(lines, 'Bắp nước', ticket.food);
+      appendLine(lines, 'Tổng cộng', `${Number(ticket.amount || 0).toLocaleString('vi-VN')} đ`, 'receipt-total');
+      appendLine(lines, 'Thanh toán', ticket.payment || 'Chưa xác định');
+      receipt.append(lines);
+
+      const state = document.createElement('div');
+      state.className = 'receipt-state';
+      const checkIn = document.createElement('div');
+      checkIn.innerHTML = `Vào rạp: <strong>${saved.checkedIn ? 'Đã xác nhận' : 'Chưa xác nhận'}</strong>`;
+      const food = document.createElement('div');
+      food.innerHTML = `Bắp nước: <strong>${saved.foodPicked ? 'Đã nhận' : ticket.food ? 'Chưa nhận' : 'Không có'}</strong>`;
+      state.append(checkIn, food);
+      receipt.append(state);
+
+      const actions = document.createElement('div');
+      actions.className = 'staff-actions';
+      const checkInButton = document.createElement('button');
+      checkInButton.className = 'action';
+      checkInButton.type = 'button';
+      checkInButton.textContent = saved.checkedIn ? 'Đã xác nhận vào rạp' : 'Xác nhận đã vào rạp';
+      checkInButton.disabled = saved.checkedIn || ticket.status !== 'valid';
+      checkInButton.addEventListener('click', () => updateTicketState({ checkedIn: true }));
+      const foodButton = document.createElement('button');
+      foodButton.className = 'action';
+      foodButton.type = 'button';
+      foodButton.textContent = saved.foodPicked ? 'Đã xác nhận nhận bắp nước' : 'Xác nhận đã nhận bắp nước';
+      foodButton.disabled = saved.foodPicked || !ticket.food || ticket.status !== 'valid';
+      foodButton.addEventListener('click', () => updateTicketState({ foodPicked: true }));
+      actions.append(checkInButton, foodButton);
+      receipt.append(actions);
+
+      const footer = document.createElement('footer');
+      footer.className = 'receipt-foot';
+      const note = document.createElement('span');
+      note.textContent = 'Vui lòng lưu vé và xuất trình tại rạp.';
+      const thanks = document.createElement('strong');
+      thanks.textContent = 'Cảm ơn bạn đã đặt vé!';
+      footer.append(note, thanks);
+      receipt.append(footer);
+    }
+
+    function updateTicketState(patch) {
+      if (!activeTicket) return;
+      const previous = getSavedState(activeTicket.ticketId);
+      const next = { ...previous, ...patch };
+      if (!saveState(activeTicket.ticketId, next)) return;
+      renderTicket(activeTicket);
+      showScannerMessage('Đã lưu xác nhận trên trình duyệt này.');
+    }
+
+    function populateForm(ticket) {
+      for (const [name, value] of Object.entries(ticket)) {
+        const field = form.elements.namedItem(name);
+        if (field && typeof value !== 'object') field.value = value;
+      }
+    }
+
+    function generateQr(ticket) {
+      if (typeof QRCode === 'undefined') {
+        showScannerMessage('Không tải được QRCode.js. Hãy kiểm tra kết nối Internet rồi tải lại trang.');
+        return;
+      }
+      const url = makeTicketUrl(ticket);
+      qrContainer.replaceChildren();
+      new QRCode(qrContainer, {
+        text: url,
+        width: 220,
+        height: 220,
+        colorDark: '#142238',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M,
+      });
+      ticketLink.href = url;
+      ticketLink.textContent = url;
+      ticketLink.hidden = false;
+      copyLinkButton.disabled = false;
+      showScannerMessage('QR chứa link kèm thông tin vé. Ai có link đều có thể xem các thông tin này.');
+    }
+
+    function ticketFromParams(params) {
+      const amount = Number(params.get('amount'));
+      const ticket = {
+        movie: params.get('movie') || '',
+        cinema: params.get('cinema') || '',
+        room: params.get('room') || '',
+        date: params.get('date') || '',
+        time: params.get('time') || '',
+        seats: params.get('seats') || '',
+        food: params.get('food') || '',
+        amount: Number.isFinite(amount) && amount >= 0 ? amount : 0,
+        ticketId: params.get('ticketId') || '',
+        payment: params.get('payment') || '',
+        status: params.get('status') === 'valid' ? 'valid' : 'invalid',
+      };
+      if (!ticket.ticketId || !ticket.movie || !ticket.seats) throw new Error('QR không có đủ thông tin vé cần thiết.');
+      return ticket;
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const ticket = readTicketFromForm();
+      if (!ticket.movie || !ticket.seats || !ticket.ticketId || !Number.isFinite(ticket.amount) || ticket.amount < 0) {
+        showScannerMessage('Hãy nhập tên phim, ghế, mã vé và tổng tiền hợp lệ.');
+        return;
+      }
+      renderTicket(ticket);
+      generateQr(ticket);
+    });
+
+    copyLinkButton.addEventListener('click', async () => {
+      if (!ticketLink.href || ticketLink.hidden) return;
+      try {
+        await navigator.clipboard.writeText(ticketLink.href);
+        showScannerMessage('Đã sao chép link vé.');
+      } catch {
+        showScannerMessage('Không thể tự sao chép. Hãy chọn và sao chép link bên dưới mã QR.');
+      }
+    });
+
+    async function stopScanner(reader) {
+      try {
+        await reader.stop();
+      } catch (error) {
+        showScannerMessage(`Không thể dừng camera: ${error.message}`);
+      }
+      try {
+        reader.clear();
+      } catch (error) {
+        showScannerMessage(`Không thể đóng khung camera: ${error.message}`);
+      }
+      if (scanner === reader) scanner = null;
+      startScanButton.disabled = false;
+      startScanButton.textContent = 'Quét mã QR';
+    }
+
+    async function handleScannedCode(decodedText, reader) {
+      if (scanner !== reader || handlingScan) return;
+      handlingScan = true;
+      try {
+        const scannedUrl = new URL(decodedText);
+        const currentUrl = new URL(window.location.href);
+        if (scannedUrl.origin !== currentUrl.origin || scannedUrl.pathname !== currentUrl.pathname) {
+          throw new Error('QR không thuộc trang vé demo này.');
+        }
+        const ticket = ticketFromParams(scannedUrl.searchParams);
+        if (ticket.status !== 'valid') throw new Error('Vé không ở trạng thái hợp lệ.');
+        populateForm(ticket);
+        renderTicket(ticket);
+        showScannerMessage('Đã đọc vé hợp lệ. Kiểm tra thông tin trước khi xác nhận.');
+        await stopScanner(reader);
+      } catch (error) {
+        showScannerMessage(error.message || 'Mã QR không đúng định dạng vé demo.');
+        handlingScan = false;
+      }
+    }
+
+    startScanButton.addEventListener('click', async () => {
+      if (scanner) {
+        const reader = scanner;
+        startScanButton.disabled = true;
+        showScannerMessage('Đang dừng camera...');
+        await stopScanner(reader);
+        if (scanner === null) showScannerMessage('Đã dừng camera.');
+        return;
+      }
+      if (typeof Html5Qrcode === 'undefined') {
+        showScannerMessage('Không tải được html5-qrcode. Hãy kiểm tra kết nối Internet rồi tải lại trang.');
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        showScannerMessage('Trình duyệt không hỗ trợ camera. Mở trang bằng HTTPS hoặc localhost trên trình duyệt mới.');
+        return;
+      }
+
+      const reader = new Html5Qrcode(scannerElementId, { verbose: false });
+      scanner = reader;
+      startScanButton.disabled = true;
+      startScanButton.textContent = 'Đang mở camera...';
+      showScannerMessage('Đang yêu cầu quyền camera. Hãy chọn Allow / Cho phép nếu trình duyệt hỏi.');
+      try {
+        await reader.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 230, height: 230 }, aspectRatio: 1 },
+          (decodedText) => { handleScannedCode(decodedText, reader); },
+          () => {},
+        );
+        if (scanner === reader) {
+          startScanButton.disabled = false;
+          startScanButton.textContent = 'Dừng camera';
+          showScannerMessage('Camera đang bật. Đưa mã QR vào khung hình để quét.');
+        }
+      } catch (error) {
+        if (scanner === reader) scanner = null;
+        try {
+          reader.clear();
+        } catch (clearError) {
+          showScannerMessage(`Không thể mở camera (${error.message}) hoặc đóng khung quét (${clearError.message}).`);
+          startScanButton.disabled = false;
+          startScanButton.textContent = 'Quét mã QR';
+          return;
+        }
+        startScanButton.disabled = false;
+        startScanButton.textContent = 'Quét mã QR';
+        showScannerMessage(`Không mở được camera: ${error.message}. Hãy cho phép quyền camera, đóng ứng dụng khác đang dùng camera, hoặc mở trang qua HTTPS/localhost.`);
+      }
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('ticketId')) {
+      try {
+        const ticket = ticketFromParams(params);
+        populateForm(ticket);
+        renderTicket(ticket);
+        generateQr(ticket);
+      } catch (error) {
+        showScannerMessage(error.message || 'Link vé không hợp lệ.');
+      }
+    } else {
+      qrContainer.textContent = 'Tạo vé để hiển thị QR';
+    }
+  </script>
+</body>
+</html>
