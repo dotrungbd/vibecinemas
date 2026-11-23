@@ -1,4 +1,4 @@
-const apiOrigin = 'https://vibecinemas.phamhongnhu2412.workers.dev';
+const apiOrigin = 'https://vibecinemas.dotrungbd.workers.dev';
 
 export async function onRequest({ request }) {
   const incomingUrl = new URL(request.url);

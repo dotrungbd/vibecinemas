@@ -28,19 +28,19 @@
     {
       "binding": "DB",
       "database_name": "vibecinemas-db",
-      "database_id": "a151e85a-95b4-4d85-a822-ac4e5a8c6b79",
+      "database_id": "4684e642-f712-4681-9533-6fbc27a6eb85",
       "migrations_dir": "./migrations"
     }
   ],
   "kv_namespaces": [
     {
       "binding": "POSTERS",
-      "id": "8cad38b91fd3427faa0b95eefc57759b"
+      "id": "6617555d15ca499aa89c15ddddb032f9"
     }
   ],
   "vars": {
     "NODE_ENV": "production",
-    "PAYMENT_PUBLIC_URL": "https://vibecinemas.pages.dev",
+    "PAYMENT_PUBLIC_URL": "https://vibecinemas-git.pages.dev",
     "GEMINI_MODEL": "gemini-3.5-flash-lite"
   }
 }

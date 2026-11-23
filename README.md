@@ -27,9 +27,9 @@ Frontend gửi request tới các endpoint `/api`. Vite chuyển tiếp request 
 
 ## Triển khai Cloudflare
 
-API ứng dụng chạy trên Cloudflare Worker với D1 và KV; Durable Object điều phối request API. Pages Function chuyển tiếp `/api/*` đến Worker tại `vibecinemas.phamhongnhu2412.workers.dev`. D1 lưu dữ liệu ứng dụng; KV lưu poster ảnh. Tài khoản hiện chưa bật R2, nên KV được dùng cho poster (giới hạn upload hiện tại là 5 MB). Cấu hình Worker nằm trong `wrangler.worker.jsonc`; cấu hình Pages Direct Upload nằm trong `wrangler.jsonc`.
+API ứng dụng chạy trên Cloudflare Worker với D1 và KV; Durable Object điều phối request API. Pages Function chuyển tiếp `/api/*` đến Worker tại `vibecinemas.dotrungbd.workers.dev`. D1 lưu dữ liệu ứng dụng; KV lưu poster ảnh. Tài khoản hiện chưa bật R2, nên KV được dùng cho poster (giới hạn upload hiện tại là 5 MB). Cấu hình Worker nằm trong `wrangler.worker.jsonc`; cấu hình Pages Direct Upload nằm trong `wrangler.jsonc`.
 
-Pages Git-connected tại `vibecinemas-git.pages.dev` kết nối repo riêng tư [dotrungbd/vibecinemas](https://github.com/dotrungbd/vibecinemas), tự build nhánh `main` bằng `npm run build` và publish thư mục `dist`. Project Direct Upload cũ `vibecinemas.pages.dev` vẫn được giữ lại; lệnh `npm run deploy:pages` chỉ cập nhật project cũ, không cập nhật project Git-connected. Hai Pages project và Worker hiện nằm ở các Cloudflare account khác nhau. `PAYMENT_PUBLIC_URL` trong `wrangler.worker.jsonc` vẫn trỏ về `https://vibecinemas.pages.dev`; nếu muốn VNPay quay về hostname Git-connected, cần đổi giá trị này và redeploy Worker.
+Pages Git-connected tại `vibecinemas-git.pages.dev` kết nối repo riêng tư [dotrungbd/vibecinemas](https://github.com/dotrungbd/vibecinemas), tự build nhánh `main` bằng `npm run build` và publish thư mục `dist`. Backend Worker và Git-connected Pages ở Cloudflare account Dotrungbd; Worker dùng D1/KV mới và dữ liệu cũ chưa được chuyển. Project Direct Upload cũ `vibecinemas.pages.dev` vẫn được giữ lại trong account cũ; lệnh `npm run deploy:pages` chỉ cập nhật project Direct Upload đó, không cập nhật project Git-connected. `PAYMENT_PUBLIC_URL` trong `wrangler.worker.jsonc` trỏ về `https://vibecinemas-git.pages.dev`.
 
 ```powershell
 wrangler d1 migrations apply vibecinemas-db --remote
